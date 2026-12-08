@@ -171,7 +171,7 @@
     "@tailwindcss/vite": "4.3.5",
     "@unplugin-pwa/core": "0.0.3",
     "@vite-pwa/astro": "2.0.0",
-    "@vite-pwa/workbox-swkit": "8.0.14",
+    "@vite-pwa/workbox-swkit": "8.0.15",
     "@vite-pwa/workbox-window": "8.0.14",
     "astro": "7.4.2",
     "magicast": "0.5.5",
@@ -685,7 +685,7 @@
 
     "@vite-pwa/workbox-build": ["@vite-pwa/workbox-build@8.0.14", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@vite-pwa/workbox-swkit": "8.0.14", "@vite-pwa/workbox-window": "8.0.14", "magic-string": "^1.4.4", "proper-tags": "^2.0.2", "serialize-javascript": "^7.1.4", "tinyglobby": "^0.2.17", "valibot": "^1.5.0", "verkit": "^0.5.0" }, "peerDependencies": { "@rspack/core": "^1.0.0 || ^2.0.0", "magicast": "^0.5.0", "rolldown": "^1.0.0-0", "vite": "^3.1.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0", "webpack": "^5.91.0" }, "optionalPeers": ["@rspack/core", "magicast", "rolldown", "vite", "webpack"] }, "sha512-qU/ln/pyC6+EOZHJ9b4jgiC52Bb2BU9E7xcU9visYBelhAcnYvIAHrHP0mQ65PTd4Wk4HdWw9pMSrZZB9kpBaQ=="],
 
-    "@vite-pwa/workbox-swkit": ["@vite-pwa/workbox-swkit@8.0.14", "", { "dependencies": { "idb": "^8.0.4" } }, "sha512-6o2S7GXS0NEfbty47JJdSl+OoTnb5xbCmCqSf+gGv+kJzL0TaGzrEN2x2gJBiXpQQs7vmC4tV1W1LFf4GmFcog=="],
+    "@vite-pwa/workbox-swkit": ["@vite-pwa/workbox-swkit@8.0.15", "", { "dependencies": { "idb": "^8.0.4" } }, "sha512-AunMF5+ye+tMiqTqektZcSHPcV0MXw7VeY/xXOiQ54fNxSWg17USW4BY8aj16Xxlz24QBIHl759xxLhkY1K/aA=="],
 
     "@vite-pwa/workbox-window": ["@vite-pwa/workbox-window@8.0.14", "", { "dependencies": { "@types/trusted-types": "^2.0.7" } }, "sha512-KhQ/+B70udMwluP8AhZDyWb59TfJmYIqoDVeCBeTuU496yYK4nfIvysxIp7BlDkZf8VUO7SWqYlYptlrWmPU4Q=="],
 
@@ -1118,6 +1118,8 @@
     "@tailwindcss/oxide-wasm32-wasi/@tybys/wasm-util": ["@tybys/wasm-util@0.10.3", "", { "dependencies": { "tslib": "^2.4.0" }, "bundled": true }, "sha512-F3fo1MYrRJYL3zER0OUOmkutjr1Vp23m7OsSgp7nq4SP6OqX6C/56XFIPAl5bt3zaBRjmW7SGz3u/6LwFpYcOg=="],
 
     "@tailwindcss/oxide-wasm32-wasi/tslib": ["tslib@2.8.1", "", { "bundled": true }, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
+
+    "@vite-pwa/workbox-build/@vite-pwa/workbox-swkit": ["@vite-pwa/workbox-swkit@8.0.14", "", { "dependencies": { "idb": "^8.0.4" } }, "sha512-6o2S7GXS0NEfbty47JJdSl+OoTnb5xbCmCqSf+gGv+kJzL0TaGzrEN2x2gJBiXpQQs7vmC4tV1W1LFf4GmFcog=="],
 
     "astro/get-tsconfig": ["get-tsconfig@5.0.0-beta.6", "", { "dependencies": { "resolve-pkg-maps": "^1.0.0" } }, "sha512-X6fBC0pmImC70gvX2zm56go9hx0MyoGVdG0tUCkg/D+Xnh5TJsOZ7iDbOdI3PvmtrDxnu1YdDufpK2QJX1Meqw=="],
 

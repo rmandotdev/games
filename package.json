@@ -10,7 +10,7 @@
       "@unplugin-pwa/core": "0.0.3",
       "@vite-pwa/astro": "2.0.0",
       "@vite-pwa/workbox-swkit": "8.0.14",
-      "@vite-pwa/workbox-window": "8.0.14",
+      "@vite-pwa/workbox-window": "8.0.15",
       "astro": "7.4.2",
       "magicast": "0.5.5",
       "rolldown": "1.2.15",

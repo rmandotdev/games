@@ -14,7 +14,7 @@
       "astro": "7.4.2",
       "magicast": "0.5.5",
       "rolldown": "1.2.15",
-      "solid-js": "1.9.17",
+      "solid-js": "1.9.20",
       "tailwindcss": "4.3.5",
       "wrangler": "4.152.0"
     }

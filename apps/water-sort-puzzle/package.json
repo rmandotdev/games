@@ -18,12 +18,12 @@
     "test": "bun test"
   },
   "dependencies": {
-    "astro": "catalog:",
     "solid-js": "catalog:",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
     "@astrojs/solid-js": "catalog:",
-    "@tailwindcss/vite": "catalog:"
+    "@tailwindcss/vite": "catalog:",
+    "astro": "catalog:"
   }
 }

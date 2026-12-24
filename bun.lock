@@ -116,19 +116,18 @@
     "apps/water-sort-puzzle": {
       "name": "water-sort-puzzle",
       "dependencies": {
-        "astro": "catalog:",
         "solid-js": "catalog:",
         "tailwindcss": "catalog:",
       },
       "devDependencies": {
         "@astrojs/solid-js": "catalog:",
         "@tailwindcss/vite": "catalog:",
+        "astro": "catalog:",
       },
     },
     "apps/wordle": {
       "name": "wordle",
       "dependencies": {
-        "astro": "catalog:",
         "solid-js": "catalog:",
         "tailwindcss": "catalog:",
       },
@@ -139,6 +138,7 @@
         "@vite-pwa/astro": "catalog:",
         "@vite-pwa/workbox-swkit": "catalog:",
         "@vite-pwa/workbox-window": "catalog:",
+        "astro": "catalog:",
         "magicast": "catalog:",
         "rolldown": "catalog:",
       },

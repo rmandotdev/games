@@ -4,11 +4,7 @@ export type State = "loading" | "playing" | "gameover";
 export type GameMode = "daily" | "unlimited";
 
 export type CurrentSection =
-  | "game"
-  | "menu"
-  | "settings"
-  | "stats"
-  | "leaderboard";
+  "game" | "menu" | "settings" | "stats" | "leaderboard";
 
 // #endregion
 

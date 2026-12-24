@@ -14,18 +14,16 @@
   },
   "scripts": {
     "build": "astro build",
-    "deploy": "wrangler deploy",
     "dev": "astro dev",
     "test": "bun test"
   },
   "dependencies": {
-    "astro": "catalog:",
     "solid-js": "catalog:",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
     "@astrojs/solid-js": "catalog:",
     "@tailwindcss/vite": "catalog:",
-    "wrangler": "catalog:"
+    "astro": "catalog:"
   }
 }

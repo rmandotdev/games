@@ -13,12 +13,10 @@
   },
   "scripts": {
     "build": "astro build",
-    "deploy": "wrangler deploy",
     "dev": "astro dev",
     "test": "bun test"
   },
   "dependencies": {
-    "astro": "catalog:",
     "solid-js": "catalog:",
     "tailwindcss": "catalog:"
   },
@@ -29,8 +27,8 @@
     "@vite-pwa/astro": "catalog:",
     "@vite-pwa/workbox-swkit": "catalog:",
     "@vite-pwa/workbox-window": "catalog:",
+    "astro": "catalog:",
     "magicast": "catalog:",
-    "rolldown": "catalog:",
-    "wrangler": "catalog:"
+    "rolldown": "catalog:"
   }
 }

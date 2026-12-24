@@ -6,7 +6,7 @@ on:
 
 jobs:
   test:
-    name: Test and Deploy
+    name: Test and Lint
     runs-on: ubuntu-latest
 
     steps:
@@ -32,7 +32,32 @@ jobs:
       - name: Lint code
         run: bun run lint
 
+  deploy:
+    name: Deploy ${{ matrix.app }}
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - apps/2048
+          - apps/app
+          - apps/bulls-and-cows
+          - apps/connect-four
+          - apps/nim
+          - apps/pixel-puzzle-rush
+          - apps/simon-says
+          - apps/tetris
+          - apps/water-sort-puzzle
+          - apps/wordle
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - name: Deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: bun run deploy
+        uses: cloudflare/wrangler-action@4e88846969242f7752bcfdaf5511bfbb3985ca47 # v4.1.1
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: ${{ matrix.app }}
+          packageManager: bun

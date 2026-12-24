@@ -5,18 +5,17 @@
       "apps/*"
     ],
     "catalog": {
-      "@astrojs/solid-js": "7.1.1",
+      "@astrojs/solid-js": "7.1.6",
       "@tailwindcss/vite": "4.3.5",
       "@unplugin-pwa/core": "0.0.3",
       "@vite-pwa/astro": "2.0.0",
       "@vite-pwa/workbox-swkit": "8.0.14",
       "@vite-pwa/workbox-window": "8.0.14",
-      "astro": "7.4.2",
+      "astro": "7.4.7",
       "magicast": "0.5.5",
       "rolldown": "1.2.15",
       "solid-js": "1.9.21",
-      "tailwindcss": "4.3.5",
-      "wrangler": "4.152.0"
+      "tailwindcss": "4.3.5"
     }
   },
   "scripts": {
@@ -35,17 +34,22 @@
     "@emnapi/runtime": "1.11.3",
     "@emnapi/wasi-threads": "1.2.3",
     "@jridgewell/trace-mapping": "0.3.31",
-    "@napi-rs/wasm-runtime": "1.2.7",
+    "@napi-rs/wasm-runtime": "1.3.1",
+    "@oxc-project/types": "0.163.0",
+    "@rolldown/pluginutils": "1.0.1",
+    "@unplugin-pwa/core": "0.0.3",
     "esbuild": "0.28.2",
     "lightningcss": "1.33.0",
+    "rolldown": "1.5.1",
     "semver": "7.8.6",
     "sharp": "0.35.6",
-    "unstorage": "2.0.0-beta.0"
+    "unstorage": "2.0.0-beta.0",
+    "vite": "8.4.5"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.8",
+    "@biomejs/biome": "2.6.12",
     "@gameroman/config": "0.3.0",
-    "knip": "6.44.1",
+    "knip": "6.45.0",
     "typescript": "7.1.2"
   }
 }

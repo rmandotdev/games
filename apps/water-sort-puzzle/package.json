@@ -14,7 +14,6 @@
   },
   "scripts": {
     "build": "astro build",
-    "deploy": "wrangler deploy",
     "dev": "astro dev",
     "test": "bun test"
   },
@@ -25,7 +24,6 @@
   },
   "devDependencies": {
     "@astrojs/solid-js": "catalog:",
-    "@tailwindcss/vite": "catalog:",
-    "wrangler": "catalog:"
+    "@tailwindcss/vite": "catalog:"
   }
 }

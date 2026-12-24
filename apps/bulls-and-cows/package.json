@@ -9,7 +9,6 @@
   },
   "scripts": {
     "build": "astro build",
-    "deploy": "wrangler deploy",
     "dev": "astro dev"
   },
   "dependencies": {
@@ -25,7 +24,6 @@
     "@vite-pwa/workbox-swkit": "catalog:",
     "@vite-pwa/workbox-window": "catalog:",
     "magicast": "catalog:",
-    "rolldown": "catalog:",
-    "wrangler": "catalog:"
+    "rolldown": "catalog:"
   }
 }

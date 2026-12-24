@@ -13,7 +13,6 @@
   },
   "scripts": {
     "build": "astro build",
-    "deploy": "wrangler deploy",
     "dev": "astro dev",
     "test": "bun test"
   },
@@ -30,7 +29,6 @@
     "@vite-pwa/workbox-swkit": "catalog:",
     "@vite-pwa/workbox-window": "catalog:",
     "magicast": "catalog:",
-    "rolldown": "catalog:",
-    "wrangler": "catalog:"
+    "rolldown": "catalog:"
   }
 }

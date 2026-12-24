@@ -48,7 +48,7 @@ jobs:
           - apps/pixel-puzzle-rush
           - apps/simon-says
           - apps/tetris
-          - apps/water-sort-puzle
+          - apps/water-sort-puzzle
           - apps/wordle
 
     steps:
@@ -60,3 +60,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           workingDirectory: ${{ matrix.app }}
+          packageManager: bun

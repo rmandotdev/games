@@ -20,7 +20,6 @@
   },
   "scripts": {
     "build": "bun run --sequential --filter='./apps/**' build",
-    "deploy": "bun run --filter='./apps/**' deploy",
     "format": "biome check --fix --diagnostic-level error",
     "knip": "bun run --sequential knip:default knip:production knip:strict",
     "knip:default": "knip",

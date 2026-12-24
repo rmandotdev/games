@@ -170,7 +170,7 @@
     "@vite-pwa/workbox-window": "8.0.14",
     "astro": "7.4.7",
     "magicast": "0.5.5",
-    "rolldown": "1.2.15",
+    "rolldown": "1.5.1",
     "solid-js": "1.9.21",
     "tailwindcss": "4.3.5",
   },

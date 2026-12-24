@@ -80,13 +80,13 @@
     "apps/pixel-puzzle-rush": {
       "name": "pixel-puzzle-rush",
       "dependencies": {
-        "astro": "catalog:",
         "solid-js": "catalog:",
         "tailwindcss": "catalog:",
       },
       "devDependencies": {
         "@astrojs/solid-js": "catalog:",
         "@tailwindcss/vite": "catalog:",
+        "astro": "catalog:",
       },
     },
     "apps/simon-says": {

@@ -5,7 +5,7 @@
       "apps/*"
     ],
     "catalog": {
-      "@astrojs/solid-js": "7.1.6",
+      "@astrojs/solid-js": "8.0.1",
       "@tailwindcss/vite": "4.3.5",
       "@unplugin-pwa/core": "0.0.13",
       "@vite-pwa/astro": "2.0.5",

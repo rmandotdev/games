@@ -15,7 +15,7 @@
   "scripts": {
     "build": "astro build",
     "dev": "astro dev",
-    "levels": "bun scripts/levels.ts",
+    "levels": "bun run ./scripts/levels.ts",
     "test": "bun test"
   },
   "dependencies": {

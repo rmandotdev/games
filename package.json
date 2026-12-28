@@ -21,7 +21,7 @@
   "scripts": {
     "build": "bun run --sequential --filter='./apps/**' build",
     "format": "biome check --fix --diagnostic-level error",
-    "knip": "bun run --sequential knip:default knip:production knip:strict",
+    "knip": "bun run --sequential knip:default knip:strict",
     "knip:default": "knip",
     "knip:production": "knip --production",
     "knip:strict": "knip --strict",

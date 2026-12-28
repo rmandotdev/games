@@ -10,7 +10,10 @@ const CONFIG = {
     "#00FFFF",
     "#FFA500",
     "#A200FF",
-    // TODO - add more colors
+    "#FF69B4",
+    "#8B4513",
+    "#808080",
+    "#ADFF2F",
   ],
   storageKey: "water-sort-puzzle-data",
 } as const;

@@ -12,7 +12,13 @@
   --top-menu-font-size: 2.25rem;
   --control-button-size: 54px;
   --top-menu-gap: 20px;
-  --message-font-size: calc(var(--tube-width) * 0.35);
+  --level-button-size: 52px;
+  --menu-max-height: 80vh;
+  --message-font-size: 1.5rem;
+}
+
+html {
+  touch-action: manipulation;
 }
 
 body {
@@ -46,11 +52,34 @@ body {
 
 #message {
   font-size: var(--message-font-size);
-  margin-bottom: calc(var(--tube-margin) * 2);
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
 .control-button {
   width: var(--control-button-size);
   height: var(--control-button-size);
+}
+
+#level-menu {
+  width: 100%;
+  max-width: 40rem;
+  max-height: var(--menu-max-height);
+  overflow-y: auto;
+  margin: 0 auto;
+  padding: 0.5rem;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+#level-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(var(--level-button-size), 1fr)
+    );
+  gap: calc(var(--top-menu-gap) / 2);
+}
+
+.level-button {
+  min-height: var(--level-button-size);
+  font-size: calc(var(--level-button-size) * 0.45);
 }

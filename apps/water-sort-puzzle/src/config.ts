@@ -14,8 +14,12 @@ const CONFIG = {
     "#8B4513",
     "#808080",
     "#ADFF2F",
+    "#000000",
+    "#008080",
+    "#800000",
   ],
-  storageKey: "water-sort-puzzle-data",
+  selectedLevelStorageKey: "water-sort-puzzle-selected-level",
+  solvedLevelsStorageKey: "water-sort-puzzle-solved-levels",
 } as const;
 
 export default CONFIG;

@@ -8,8 +8,8 @@ export function canPour(
 ): boolean {
   if (from === to) return false;
 
-  const tubesFrom = tubes[from]!;
-  const tubesTo = tubes[to]!;
+  const tubesFrom = tubes[from];
+  const tubesTo = tubes[to];
 
   if (tubesFrom.length === 0) return false;
   if (tubesTo.length === CONFIG.tubeCapacity) return false;
@@ -23,8 +23,8 @@ export function pour(
   from: number,
   to: number,
 ): void {
-  const tubesFrom = tubes[from]!;
-  const tubesTo = tubes[to]!;
+  const tubesFrom = tubes[from];
+  const tubesTo = tubes[to];
 
   const colorToPour = tubesFrom[tubesFrom.length - 1];
 
@@ -33,7 +33,7 @@ export function pour(
     tubesTo.length < CONFIG.tubeCapacity &&
     tubesFrom[tubesFrom.length - 1] === colorToPour
   ) {
-    tubesTo.push(tubesFrom.pop()!);
+    tubesTo.push(tubesFrom.pop());
   }
 }
 

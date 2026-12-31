@@ -1,6 +1,11 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it } from "bun:test";
 import levels from "#data/levels";
-import { parseSavedData, serializeSavedData } from "#lib/storage";
+import {
+  loadSavedData,
+  parseSavedData,
+  saveSavedData,
+  serializeSavedData,
+} from "#lib/storage";
 
 describe("saved data", () => {
   it("defaults to level 0 with no solved levels", () => {
@@ -47,5 +52,53 @@ describe("saved data", () => {
       currentLevel: 12,
       solvedLevels: [],
     });
+  });
+});
+
+describe("storage access", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+
+  afterEach(() => {
+    if (original) {
+      Object.defineProperty(globalThis, "localStorage", original);
+    } else {
+      Reflect.deleteProperty(globalThis, "localStorage");
+    }
+  });
+
+  it("ignores failed writes so gameplay can continue", () => {
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: () => JSON.stringify({ currentLevel: 7 }),
+        setItem: () => {
+          throw new Error("QuotaExceededError");
+        },
+      },
+    });
+
+    expect(loadSavedData()).toEqual({ currentLevel: 7, solvedLevels: [] });
+    expect(() =>
+      saveSavedData({ currentLevel: 3, solvedLevels: [0, 1] }),
+    ).not.toThrow();
+  });
+
+  it("falls back to defaults when storage access is blocked", () => {
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: () => {
+          throw new Error("SecurityError");
+        },
+        setItem: () => {
+          throw new Error("SecurityError");
+        },
+      },
+    });
+
+    expect(loadSavedData()).toEqual({ currentLevel: 0, solvedLevels: [] });
+    expect(() =>
+      saveSavedData({ currentLevel: 3, solvedLevels: [] }),
+    ).not.toThrow();
   });
 });

@@ -1,14 +1,17 @@
 import { fileURLToPath } from "node:url";
 import CONFIG from "#config";
 import levels from "#data/levels";
+import { canPour, checkWin, pour } from "#lib/game";
 import type { Color, TubeType } from "#types";
 
 const EMPTY_TUBE_COUNT = 2;
 const LEVELS_MARKER = "const levels: TubeType[][] = [";
+const MAX_SEARCH_STATES = 250000;
 
 function printUsage(): void {
   console.error(`Usage:
   bun levels add <colors-count> <levels-count>
+  bun levels verify
   bun levels summary`);
 }
 
@@ -63,6 +66,36 @@ function levelKey(level: readonly TubeType[]): string {
     .map((tube) => tube.join(","))
     .sort()
     .join("|");
+}
+
+function isSolvable(level: readonly TubeType[]): boolean {
+  if (checkWin(level)) return true;
+
+  const start = level.map((tube) => [...tube]);
+  const visited = new Set<string>([levelKey(start)]);
+  const queue: TubeType[][] = [start];
+
+  for (let head = 0; head < queue.length; head++) {
+    const tubes = queue[head]!;
+    for (let from = 0; from < tubes.length; from++) {
+      if (tubes[from]!.length === 0) continue;
+      for (let to = 0; to < tubes.length; to++) {
+        if (!canPour(tubes, from, to)) continue;
+
+        const next = tubes.map((tube) => [...tube]);
+        pour(next, from, to);
+        const key = levelKey(next);
+        if (visited.has(key)) continue;
+        if (checkWin(next)) return true;
+
+        visited.add(key);
+        queue.push(next);
+        if (visited.size > MAX_SEARCH_STATES) return false;
+      }
+    }
+  }
+
+  return false;
 }
 
 function findLevelEndPositions(source: string): number[] {
@@ -165,7 +198,7 @@ async function addLevels(args: readonly string[]): Promise<void> {
 
     const level = generateLevel(colorsCount);
     const key = levelKey(level);
-    if (seenKeys.has(key)) continue;
+    if (seenKeys.has(key) || !isSolvable(level)) continue;
 
     seenKeys.add(key);
     generated.push(level);
@@ -181,6 +214,20 @@ async function addLevels(args: readonly string[]): Promise<void> {
   console.log(
     `Added ${levelsCount} level(s) with ${colorsCount} colors and ${EMPTY_TUBE_COUNT} empty tubes to src/data/levels.ts`,
   );
+}
+
+function verifyLevels(): void {
+  const unsolvable: number[] = [];
+  for (let index = 0; index < levels.length; index++) {
+    if (!isSolvable(levels[index]!)) unsolvable.push(index + 1);
+  }
+
+  if (unsolvable.length > 0) {
+    console.error(`Unsolvable levels: ${unsolvable.join(", ")}`);
+    process.exit(1);
+  }
+
+  console.log(`All ${levels.length} levels are solvable.`);
 }
 
 function printSummary(): void {
@@ -204,6 +251,11 @@ async function main(): Promise<void> {
 
   if (command === "add") {
     await addLevels(args);
+    return;
+  }
+
+  if (command === "verify") {
+    verifyLevels();
     return;
   }
 

@@ -46,9 +46,17 @@ export function serializeSavedData(data: SavedData): string {
 }
 
 export function loadSavedData(): SavedData {
-  return parseSavedData(localStorage.getItem(CONFIG.storageKey));
+  try {
+    return parseSavedData(localStorage.getItem(CONFIG.storageKey));
+  } catch {
+    return { currentLevel: 0, solvedLevels: [] };
+  }
 }
 
 export function saveSavedData(data: SavedData): void {
-  localStorage.setItem(CONFIG.storageKey, serializeSavedData(data));
+  try {
+    localStorage.setItem(CONFIG.storageKey, serializeSavedData(data));
+  } catch {
+    // Storage may be full or blocked; gameplay should continue without persistence.
+  }
 }

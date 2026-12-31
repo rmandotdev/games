@@ -1,6 +1,6 @@
 import CONFIG from "#config";
 import levels from "#data/levels";
-import { validLevelIds } from "#lib/levelId";
+import { validLevelIds } from "#lib/level-id";
 
 export function normalizeSolvedLevels(values: readonly unknown[]): string[] {
   return [

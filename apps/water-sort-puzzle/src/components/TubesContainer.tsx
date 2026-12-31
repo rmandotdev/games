@@ -7,26 +7,16 @@ import TubeRow from "./TubeRow";
 
 function getRows(props: {
   tubes: TubeType[];
+  rowCount: number;
   selectedTubeIndex: number | null;
   selectTube(index: number): void;
 }) {
   const tubeCount = props.tubes.length;
-
-  const rowCount = (() => {
-    if (tubeCount > 15) {
-      return 3;
-    } else if (tubeCount > 7) {
-      return 2;
-    } else {
-      return 1;
-    }
-  })();
-
-  const tubesPerRow = Math.ceil(tubeCount / rowCount);
+  const tubesPerRow = Math.ceil(tubeCount / props.rowCount);
 
   const rows: TubeProps[][] = [];
 
-  for (let i = 0; i < rowCount; i++) {
+  for (let i = 0; i < props.rowCount; i++) {
     const row: TubeProps[] = [];
 
     for (let j = 0; j < tubesPerRow && i * tubesPerRow + j < tubeCount; j++) {
@@ -46,13 +36,14 @@ function getRows(props: {
 
 function TubesContainer(props: {
   tubes: TubeType[];
+  rowCount: number;
   selectedTubeIndex: number | null;
   selectTube: (index: number) => void;
-  hidden: boolean;
 }): JSXElement {
   const rows = () =>
     getRows({
       tubes: props.tubes,
+      rowCount: props.rowCount,
       selectedTubeIndex: props.selectedTubeIndex,
       selectTube: props.selectTube,
     });
@@ -61,7 +52,6 @@ function TubesContainer(props: {
     <div
       id="tubes-container"
       class="flex grow flex-col items-center justify-center"
-      style={{ visibility: props.hidden ? "hidden" : "visible" }}
     >
       <For each={rows()}>{(row) => <TubeRow tubes={row} />}</For>
     </div>

@@ -6,12 +6,19 @@ import type { Color, TubeType } from "#types";
 
 const EMPTY_TUBE_COUNT = 2;
 const LEVELS_MARKER = "const levels: TubeType[][] = [";
-const MAX_SEARCH_STATES = 250000;
+const MAX_SEARCH_STATES = 300_000;
+
+interface SolveStats {
+  solvable: boolean;
+  pours: number;
+  states: number;
+  elapsedMs: number;
+}
 
 function printUsage(): void {
   console.error(`Usage:
   bun levels add <colors-count> <levels-count>
-  bun levels verify
+  bun levels verify [level]
   bun levels summary`);
 }
 
@@ -68,15 +75,28 @@ function levelKey(level: readonly TubeType[]): string {
     .join("|");
 }
 
-function isSolvable(level: readonly TubeType[]): boolean {
-  if (checkWin(level)) return true;
+function solveLevel(level: readonly TubeType[]): SolveStats {
+  const startedAt = performance.now();
+
+  if (checkWin(level)) {
+    return {
+      solvable: true,
+      pours: 0,
+      states: 1,
+      elapsedMs: performance.now() - startedAt,
+    };
+  }
 
   const start = level.map((tube) => [...tube]);
   const visited = new Set<string>([levelKey(start)]);
-  const queue: TubeType[][] = [start];
+  const queue: { tubes: readonly TubeType[]; pours: number }[] = [
+    { tubes: start, pours: 0 },
+  ];
 
   for (let head = 0; head < queue.length; head++) {
-    const tubes = queue[head]!;
+    const { tubes, pours } = queue[head]!;
+    const nextPours = pours + 1;
+
     for (let from = 0; from < tubes.length; from++) {
       if (tubes[from]!.length === 0) continue;
       for (let to = 0; to < tubes.length; to++) {
@@ -86,16 +106,47 @@ function isSolvable(level: readonly TubeType[]): boolean {
         pour(next, from, to);
         const key = levelKey(next);
         if (visited.has(key)) continue;
-        if (checkWin(next)) return true;
 
         visited.add(key);
-        queue.push(next);
-        if (visited.size > MAX_SEARCH_STATES) return false;
+        if (checkWin(next)) {
+          return {
+            solvable: true,
+            pours: nextPours,
+            states: visited.size,
+            elapsedMs: performance.now() - startedAt,
+          };
+        }
+
+        if (visited.size > MAX_SEARCH_STATES) {
+          return {
+            solvable: false,
+            pours: nextPours,
+            states: visited.size,
+            elapsedMs: performance.now() - startedAt,
+          };
+        }
+
+        queue.push({ tubes: next, pours: nextPours });
       }
     }
   }
 
-  return false;
+  return {
+    solvable: false,
+    pours: 0,
+    states: visited.size,
+    elapsedMs: performance.now() - startedAt,
+  };
+}
+
+function formatSolveStats(label: string, stats: SolveStats): string {
+  const status = stats.solvable ? "SOLVABLE" : "UNSOLVABLE";
+  return (
+    `${label}: ${status.padEnd(10)} | ` +
+    `time: ${stats.elapsedMs.toFixed(2).padStart(8)} ms | ` +
+    `pours: ${String(stats.pours).padStart(4)} | ` +
+    `states: ${String(stats.states).padStart(6)}`
+  );
 }
 
 function findLevelEndPositions(source: string): number[] {
@@ -185,8 +236,15 @@ async function addLevels(args: readonly string[]): Promise<void> {
 
   const seenKeys = new Set(levels.map(levelKey));
   const generated: TubeType[][] = [];
+  const acceptedStats: SolveStats[] = [];
   const maxAttempts = levelsCount * 1000 + 1000;
+  const startedAt = performance.now();
+
   let attempts = 0;
+  let duplicates = 0;
+  let unsolvable = 0;
+  let totalSolveMs = 0;
+  let totalStates = 0;
 
   while (generated.length < levelsCount) {
     if (attempts >= maxAttempts) {
@@ -198,11 +256,47 @@ async function addLevels(args: readonly string[]): Promise<void> {
 
     const level = generateLevel(colorsCount);
     const key = levelKey(level);
-    if (seenKeys.has(key) || !isSolvable(level)) continue;
+    if (seenKeys.has(key)) {
+      duplicates++;
+      continue;
+    }
+
+    const stats = solveLevel(level);
+    totalSolveMs += stats.elapsedMs;
+    totalStates += stats.states;
+
+    if (!stats.solvable) {
+      unsolvable++;
+      console.log(
+        formatSolveStats(
+          `Attempt ${String(attempts).padStart(4)} (skip)   `,
+          stats,
+        ),
+      );
+      continue;
+    }
 
     seenKeys.add(key);
     generated.push(level);
+    acceptedStats.push(stats);
+
+    console.log(
+      formatSolveStats(
+        `Picked  ${String(generated.length).padStart(4)}/${String(levelsCount).padEnd(4)}`,
+        stats,
+      ),
+    );
   }
+
+  const totalElapsedMs = performance.now() - startedAt;
+  const avgSolveMs = totalSolveMs / Math.max(1, attempts - duplicates);
+  const avgStates = totalStates / Math.max(1, attempts - duplicates);
+  const avgPours =
+    acceptedStats.reduce((sum, s) => sum + s.pours, 0) / acceptedStats.length;
+  const solvableRate = (
+    (acceptedStats.length / Math.max(1, attempts - duplicates)) *
+    100
+  ).toFixed(1);
 
   const levelsPath = fileURLToPath(
     new URL("../src/data/levels.ts", import.meta.url),
@@ -212,14 +306,47 @@ async function addLevels(args: readonly string[]): Promise<void> {
   await Bun.write(levelsPath, updated);
 
   console.log(
-    `Added ${levelsCount} level(s) with ${colorsCount} colors and ${EMPTY_TUBE_COUNT} empty tubes to src/data/levels.ts`,
+    `\nAdded ${levelsCount} level(s) with ${colorsCount} colors and ${EMPTY_TUBE_COUNT} empty tubes to src/data/levels.ts`,
+  );
+  console.log(
+    `Generation stats: total ${totalElapsedMs.toFixed(2)} ms | ` +
+      `attempts ${attempts} (accepted ${generated.length}, unsolvable ${unsolvable}, duplicates ${duplicates}) | ` +
+      `solvable rate ${solvableRate}% | ` +
+      `avg pours ${avgPours.toFixed(1)} | ` +
+      `avg states ${avgStates.toFixed(0)} | ` +
+      `avg solve ${avgSolveMs.toFixed(2)} ms`,
   );
 }
 
-function verifyLevels(): void {
+function verifyLevels(args: readonly string[]): void {
+  if (args.length > 1) {
+    fail("verify accepts at most 1 argument: [level]");
+  }
+
+  let indices: number[];
+  if (args.length === 1) {
+    const levelNumber = parsePositiveInteger(args[0], "level");
+    if (levelNumber > levels.length) {
+      fail(`Level ${levelNumber} is out of range (1..${levels.length})`);
+    }
+    indices = [levelNumber - 1];
+  } else {
+    indices = levels.map((_, index) => index);
+  }
+
   const unsolvable: number[] = [];
-  for (let index = 0; index < levels.length; index++) {
-    if (!isSolvable(levels[index]!)) unsolvable.push(index + 1);
+
+  for (const index of indices) {
+    const levelNumber = index + 1;
+    const stats = solveLevel(levels[index]!);
+
+    console.log(
+      formatSolveStats(`Level ${String(levelNumber).padStart(3)}`, stats),
+    );
+
+    if (!stats.solvable) {
+      unsolvable.push(levelNumber);
+    }
   }
 
   if (unsolvable.length > 0) {
@@ -227,7 +354,11 @@ function verifyLevels(): void {
     process.exit(1);
   }
 
-  console.log(`All ${levels.length} levels are solvable.`);
+  if (indices.length === 1) {
+    console.log(`Level ${indices[0]! + 1} is solvable.`);
+  } else {
+    console.log(`All ${levels.length} levels are solvable.`);
+  }
 }
 
 function printSummary(): void {
@@ -255,7 +386,7 @@ async function main(): Promise<void> {
   }
 
   if (command === "verify") {
-    verifyLevels();
+    verifyLevels(args);
     return;
   }
 

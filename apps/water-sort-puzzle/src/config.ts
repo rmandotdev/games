@@ -16,6 +16,7 @@ const CONFIG = {
     "#ADFF2F",
     "#000000",
     "#008080",
+    "#800000",
   ],
   storageKey: "water-sort-puzzle-data",
 } as const;

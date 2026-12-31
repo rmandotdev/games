@@ -3,12 +3,20 @@ import CONFIG from "#config";
 import levels from "#data/levels";
 import { canPour, checkWin, pour } from "#lib/game";
 import { getTubeLayout, getViewportMetrics } from "#lib/layout";
-import { loadSavedData, saveSavedData } from "#lib/storage";
+import { levelIds } from "#lib/level-id";
+import {
+  loadSelectedLevel,
+  loadSolvedLevels,
+  normalizeSolvedLevels,
+  parseSolvedLevels,
+  recordSolvedLevel,
+  saveSelectedLevel,
+} from "#lib/storage";
 import type { TubeType } from "#types";
 
 export function useGame() {
-  const [currentLevel, setCurrentLevel] = createSignal<number>(0);
-  const [solvedLevels, setSolvedLevels] = createSignal<number[]>([]);
+  const [selectedLevel, setSelectedLevel] = createSignal<number>(0);
+  const [solvedLevels, setSolvedLevels] = createSignal<string[]>([]);
   const [tubes, setTubes] = createSignal<TubeType[]>([]);
   const [rowCount, setRowCount] = createSignal<number>(1);
   const [selectedTubeIndex, setSelectedTubeIndex] = createSignal<number | null>(
@@ -18,17 +26,11 @@ export function useGame() {
   const [restartLevelDisabled, setRestartLevelDisabled] =
     createSignal<boolean>(false);
 
-  function saveData() {
-    saveSavedData({
-      currentLevel: currentLevel(),
-      solvedLevels: solvedLevels(),
-    });
-  }
+  const isRunComplete = () => selectedLevel() >= levels.length;
 
   function loadData() {
-    const data = loadSavedData();
-    setCurrentLevel(data.currentLevel);
-    setSolvedLevels(data.solvedLevels);
+    setSelectedLevel(loadSelectedLevel());
+    setSolvedLevels(loadSolvedLevels());
   }
 
   function updateTubeSize() {
@@ -68,7 +70,7 @@ export function useGame() {
   function selectTube(index: number) {
     const selectedTube = selectedTubeIndex();
     if (selectedTube === null) {
-      if (tubes()[index]!.length > 0) {
+      if (tubes()[index].length > 0) {
         setSelectedTubeIndex(index);
       }
       return;
@@ -82,11 +84,12 @@ export function useGame() {
       setSelectedTubeIndex(null);
 
       if (checkWin(nextTubes)) {
-        const solved = new Set(solvedLevels());
-        solved.add(currentLevel());
-        setSolvedLevels([...solved].sort((a, b) => a - b));
-        setCurrentLevel(currentLevel() + 1);
-        saveData();
+        const currentIndex = selectedLevel();
+        const currentId = levelIds[currentIndex];
+        const nextLevelIndex = currentIndex + 1;
+        setSolvedLevels(recordSolvedLevel(currentId, solvedLevels()));
+        setSelectedLevel(nextLevelIndex);
+        saveSelectedLevel(nextLevelIndex);
         loadLevel();
       }
       return;
@@ -97,36 +100,41 @@ export function useGame() {
   function loadLevel() {
     setRestartLevelDisabled(true);
     setSelectedTubeIndex(null);
-    if (currentLevel() >= levels.length) {
+
+    if (selectedLevel() >= levels.length) {
+      const allSolved = solvedLevels().length === levels.length;
       setTubes([]);
-      setMessage(CONFIG.finalMessage);
+      setMessage(allSolved ? CONFIG.finalMessage : undefined);
       updateTubeSize();
       return;
     }
+
     setMessage(undefined);
-    setTubes(structuredClone(levels[currentLevel()]!));
+    setTubes(structuredClone(levels[selectedLevel()]));
     updateTubeSize();
   }
 
   function selectLevel(index: number) {
     if (index < 0 || index >= levels.length) return;
-    setCurrentLevel(index);
-    saveData();
+    setSelectedLevel(index);
+    saveSelectedLevel(index);
     loadLevel();
   }
 
   function previousLevel() {
-    if (currentLevel() > 0) {
-      setCurrentLevel(currentLevel() - 1);
-      saveData();
+    if (selectedLevel() > 0) {
+      const prev = selectedLevel() - 1;
+      setSelectedLevel(prev);
+      saveSelectedLevel(prev);
       loadLevel();
     }
   }
 
   function nextLevel() {
-    if (currentLevel() < levels.length - 1) {
-      setCurrentLevel(currentLevel() + 1);
-      saveData();
+    if (selectedLevel() < levels.length - 1) {
+      const next = selectedLevel() + 1;
+      setSelectedLevel(next);
+      saveSelectedLevel(next);
       loadLevel();
     }
   }
@@ -157,8 +165,19 @@ export function useGame() {
     };
     frameId = requestAnimationFrame(syncViewportSize);
 
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === CONFIG.solvedLevelsStorageKey) {
+        const incoming = parseSolvedLevels(event.newValue);
+        setSolvedLevels((prev) =>
+          normalizeSolvedLevels([...prev, ...incoming]),
+        );
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+
     onCleanup(() => {
       cancelAnimationFrame(frameId);
+      window.removeEventListener("storage", handleStorage);
       window.removeEventListener("resize", updateTubeSize);
       window.removeEventListener("orientationchange", updateTubeSize);
       window.visualViewport?.removeEventListener("resize", updateTubeSize);
@@ -170,8 +189,9 @@ export function useGame() {
   }
 
   return {
-    currentLevel,
+    selectedLevel: selectedLevel,
     solvedLevels,
+    isRunComplete,
     message,
     previousLevel,
     nextLevel,

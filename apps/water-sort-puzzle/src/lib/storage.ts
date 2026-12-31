@@ -1,62 +1,90 @@
 import CONFIG from "#config";
 import levels from "#data/levels";
+import { validLevelIds } from "#lib/levelId";
 
-export interface SavedData {
-  currentLevel: number;
-  solvedLevels: number[];
+export function normalizeSolvedLevels(values: readonly unknown[]): string[] {
+  return [
+    ...new Set(
+      values.filter(
+        (id): id is string => typeof id === "string" && validLevelIds.has(id),
+      ),
+    ),
+  ].sort();
 }
 
-export function parseSavedData(raw: string | null): SavedData {
-  if (!raw) return { currentLevel: 0, solvedLevels: [] };
+export function parseSelectedLevel(raw: string | null): number {
+  if (!raw) return 0;
 
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (typeof parsed !== "object" || parsed === null) {
-      return { currentLevel: 0, solvedLevels: [] };
-    }
-
-    const data = parsed as { currentLevel?: unknown; solvedLevels?: unknown };
-    const currentLevel =
-      typeof data.currentLevel === "number" &&
-      Number.isInteger(data.currentLevel)
-        ? Math.min(Math.max(data.currentLevel, 0), levels.length)
-        : 0;
-    const solvedLevels = Array.isArray(data.solvedLevels)
-      ? [
-          ...new Set(
-            data.solvedLevels.filter(
-              (index): index is number =>
-                typeof index === "number" &&
-                Number.isInteger(index) &&
-                index >= 0 &&
-                index < levels.length,
-            ),
-          ),
-        ].sort((a, b) => a - b)
-      : [];
-
-    return { currentLevel, solvedLevels };
+    return typeof parsed === "number" && Number.isInteger(parsed)
+      ? Math.min(Math.max(parsed, 0), levels.length)
+      : 0;
   } catch {
-    return { currentLevel: 0, solvedLevels: [] };
+    return 0;
   }
 }
 
-export function serializeSavedData(data: SavedData): string {
-  return JSON.stringify(data);
-}
+export function parseSolvedLevels(raw: string | null): string[] {
+  if (!raw) return [];
 
-export function loadSavedData(): SavedData {
   try {
-    return parseSavedData(localStorage.getItem(CONFIG.storageKey));
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return normalizeSolvedLevels(parsed);
   } catch {
-    return { currentLevel: 0, solvedLevels: [] };
+    return [];
   }
 }
 
-export function saveSavedData(data: SavedData): void {
+export function loadSelectedLevel(): number {
   try {
-    localStorage.setItem(CONFIG.storageKey, serializeSavedData(data));
+    return parseSelectedLevel(
+      localStorage.getItem(CONFIG.selectedLevelStorageKey),
+    );
+  } catch {
+    return 0;
+  }
+}
+
+export function saveSelectedLevel(selectedLevel: number): void {
+  try {
+    const clamped = Math.min(
+      Math.max(Math.trunc(selectedLevel), 0),
+      levels.length,
+    );
+    localStorage.setItem(
+      CONFIG.selectedLevelStorageKey,
+      JSON.stringify(clamped),
+    );
   } catch {
     // Storage may be full or blocked; gameplay should continue without persistence.
   }
+}
+
+export function loadSolvedLevels(): string[] {
+  try {
+    return parseSolvedLevels(
+      localStorage.getItem(CONFIG.solvedLevelsStorageKey),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function recordSolvedLevel(
+  levelId: string,
+  currentSolved: readonly string[] = [],
+): string[] {
+  const merged = normalizeSolvedLevels([
+    ...currentSolved,
+    ...loadSolvedLevels(),
+    levelId,
+  ]);
+  try {
+    localStorage.setItem(CONFIG.solvedLevelsStorageKey, JSON.stringify(merged));
+  } catch {
+    // Storage may be full or blocked; gameplay should continue without persistence.
+  }
+  return merged;
 }

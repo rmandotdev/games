@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import CONFIG from "#config";
 import levels from "#data/levels";
 import { canPour, checkWin, pour } from "#lib/game";
+import { getLevelId } from "#lib/level-id";
 import type { Color, TubeType } from "#types";
 
 const EMPTY_TUBE_COUNT = 2;
@@ -42,8 +43,8 @@ function parsePositiveInteger(value: string | undefined, name: string): number {
 function shuffle<T>(items: T[]): void {
   for (let i = items.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    const current = items[i]!;
-    items[i] = items[j]!;
+    const current = items[i];
+    items[i] = items[j];
     items[j] = current;
   }
 }
@@ -94,11 +95,11 @@ function solveLevel(level: readonly TubeType[]): SolveStats {
   ];
 
   for (let head = 0; head < queue.length; head++) {
-    const { tubes, pours } = queue[head]!;
+    const { tubes, pours } = queue[head];
     const nextPours = pours + 1;
 
     for (let from = 0; from < tubes.length; from++) {
-      if (tubes[from]!.length === 0) continue;
+      if (tubes[from].length === 0) continue;
       for (let to = 0; to < tubes.length; to++) {
         if (!canPour(tubes, from, to)) continue;
 
@@ -334,11 +335,19 @@ function verifyLevels(args: readonly string[]): void {
     indices = levels.map((_, index) => index);
   }
 
+  if (indices.length > 1) {
+    const ids = new Set(levels.map(getLevelId));
+    if (ids.size !== levels.length) {
+      console.error("Hash collision detected among level IDs.");
+      process.exit(1);
+    }
+  }
+
   const unsolvable: number[] = [];
 
   for (const index of indices) {
     const levelNumber = index + 1;
-    const stats = solveLevel(levels[index]!);
+    const stats = solveLevel(levels[index]);
 
     console.log(
       formatSolveStats(`Level ${String(levelNumber).padStart(3)}`, stats),
@@ -355,7 +364,7 @@ function verifyLevels(args: readonly string[]): void {
   }
 
   if (indices.length === 1) {
-    console.log(`Level ${indices[0]! + 1} is solvable.`);
+    console.log(`Level ${indices[0] + 1} is solvable.`);
   } else {
     console.log(`All ${levels.length} levels are solvable.`);
   }

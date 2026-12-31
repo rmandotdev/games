@@ -1,15 +1,17 @@
 import { createMemo, For, onMount } from "solid-js";
 import levels from "#data/levels";
+import { levelIds } from "#lib/level-id";
 
 interface LevelMenuProps {
-  currentLevel: number;
-  solvedLevels: readonly number[];
+  selectedLevel: number;
+  solvedLevels: readonly string[];
   onSelectLevel(index: number): void;
   onClose(): void;
 }
 
 function LevelMenu(props: LevelMenuProps) {
   const solved = createMemo(() => new Set(props.solvedLevels));
+  const isSolved = (index: number) => solved().has(levelIds[index]);
 
   onMount(() => {
     document
@@ -44,7 +46,7 @@ function LevelMenu(props: LevelMenuProps) {
           {(_, index) => (
             <button
               id={
-                index() === props.currentLevel
+                index() === props.selectedLevel
                   ? "current-level-button"
                   : undefined
               }
@@ -52,15 +54,17 @@ function LevelMenu(props: LevelMenuProps) {
               class="level-button cursor-pointer touch-manipulation rounded-lg border-2 font-bold"
               classList={{
                 "border-yellow-300 bg-yellow-400/80 text-black":
-                  index() === props.currentLevel,
+                  index() === props.selectedLevel,
                 "border-green-300 bg-green-500/80 text-white":
-                  index() !== props.currentLevel && solved().has(index()),
+                  index() !== props.selectedLevel && isSolved(index()),
                 "border-white/60 bg-white/20 text-white":
-                  index() !== props.currentLevel && !solved().has(index()),
+                  index() !== props.selectedLevel && !isSolved(index()),
               }}
               onClick={() => props.onSelectLevel(index())}
-              aria-label={`Level ${index() + 1}${solved().has(index()) ? " (solved)" : ""}`}
-              aria-current={index() === props.currentLevel ? "true" : undefined}
+              aria-label={`Level ${index() + 1}${isSolved(index()) ? " (solved)" : ""}`}
+              aria-current={
+                index() === props.selectedLevel ? "true" : undefined
+              }
             >
               {index() + 1}
             </button>

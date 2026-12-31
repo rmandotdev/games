@@ -1,14 +1,16 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, Match, onMount, Switch } from "solid-js";
 import levels from "#data/levels";
 import { useGame } from "#hooks/useGame";
+import CompletionScreen from "./CompletionScreen";
 import ControlButton from "./ControlButton";
 import LevelMenu from "./LevelMenu";
 import TubesContainer from "./TubesContainer";
 
 function App() {
   const {
-    currentLevel,
+    selectedLevel,
     solvedLevels,
+    isRunComplete,
     message,
     previousLevel,
     nextLevel,
@@ -44,20 +46,20 @@ function App() {
         <ControlButton
           label="Previous Level"
           onClick={previousLevel}
-          disabled={currentLevel() === 0}
+          disabled={selectedLevel() === 0}
           icon={
             <path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z" />
           }
         />
 
         <span class="flex items-center justify-center">
-          Level {currentLevel() + 1}
+          {isRunComplete() ? "Complete" : `Level ${selectedLevel() + 1}`}
         </span>
 
         <ControlButton
           label="Next Level"
           onClick={nextLevel}
-          disabled={currentLevel() >= levels.length - 1}
+          disabled={selectedLevel() >= levels.length - 1}
           icon={
             <path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z" />
           }
@@ -73,39 +75,46 @@ function App() {
         />
       </div>
 
-      <Show
-        when={menuOpen()}
+      <Switch
         fallback={
-          <Show
-            when={message()}
-            fallback={
-              <TubesContainer
-                tubes={tubes()}
-                rowCount={rowCount()}
-                selectedTubeIndex={selectedTubeIndex()}
-                selectTube={selectTube}
-              />
-            }
-          >
-            <div
-              id="message"
-              class="flex grow items-center justify-center px-4 font-bold text-white"
-            >
-              {message()}
-            </div>
-          </Show>
+          <TubesContainer
+            tubes={tubes()}
+            rowCount={rowCount()}
+            selectedTubeIndex={selectedTubeIndex()}
+            selectTube={selectTube}
+          />
         }
       >
-        <LevelMenu
-          currentLevel={currentLevel()}
-          solvedLevels={solvedLevels()}
-          onSelectLevel={(index) => {
-            selectLevel(index);
-            setMenuOpen(false);
-          }}
-          onClose={() => setMenuOpen(false)}
-        />
-      </Show>
+        <Match when={menuOpen()}>
+          <LevelMenu
+            selectedLevel={selectedLevel()}
+            solvedLevels={solvedLevels()}
+            onSelectLevel={(index) => {
+              selectLevel(index);
+              setMenuOpen(false);
+            }}
+            onClose={() => setMenuOpen(false)}
+          />
+        </Match>
+
+        <Match when={isRunComplete()}>
+          <CompletionScreen
+            solvedLevels={solvedLevels()}
+            message={message()}
+            onSelectLevel={selectLevel}
+            onOpenMenu={() => setMenuOpen(true)}
+          />
+        </Match>
+
+        <Match when={message()}>
+          <div
+            id="message"
+            class="flex grow items-center justify-center px-4 font-bold text-white"
+          >
+            {message()}
+          </div>
+        </Match>
+      </Switch>
     </div>
   );
 }
